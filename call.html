@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureWatch - Security Camera Alarm System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h1>SecureWatch</h1>
+                <p>Security Camera Alarm System</p>
+            </div>
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="ownerName">
+                        <i class="fas fa-user"></i> Owner Name
+                    </label>
+                    <input type="text" id="ownerName" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="country">
+                        <i class="fas fa-globe"></i> Country
+                    </label>
+                    <select id="country" required>
+                        <option value="">Select your country</option>
+                        <option value="USA">🇺🇸 United States</option>
+                        <option value="UK">🇬🇧 United Kingdom</option>
+                        <option value="Germany">🇩🇪 Germany</option>
+                        <option value="France">🇫🇷 France</option>
+                        <option value="India">🇮🇳 India</option>
+                        <option value="Australia">🇦🇺 Australia</option>
+                        <option value="Canada">🇨🇦 Canada</option>
+                        <option value="Spain">🇪🇸 Spain</option>
+                        <option value="Italy">🇮🇹 Italy</option>
+                        <option value="Japan">🇯🇵 Japan</option>
+                        <option value="China">🇨🇳 China</option>
+                        <option value="Brazil">🇧🇷 Brazil</option>
+                        <option value="Mexico">🇲🇽 Mexico</option>
+                        <option value="Russia">🇷🇺 Russia</option>
+                        <option value="Saudi Arabia">🇸🇦 Saudi Arabia</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="phoneNumber">
+                        <i class="fas fa-phone"></i> Phone Number
+                    </label>
+                    <input type="tel" id="phoneNumber" placeholder="+1 (555) 123-4567" required>
+                </div>
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboardScreen" class="screen">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <div class="logo-small">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h2>SecureWatch</h2>
+            </div>
+            <div class="header-center">
+                <span class="status-indicator online"></span>
+                <span>System Active</span>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="displayOwnerName">Owner</span>
+                </div>
+                <span id="displayCountry" class="country-badge">USA</span>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="dashboard-content">
+            <!-- Left Sidebar - Camera List -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h3><i class="fas fa-video"></i> Cameras</h3>
+                    <button class="add-camera-btn" onclick="showAddCameraModal()">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div id="cameraList" class="camera-list">
+                    <!-- Cameras will be populated here -->
+                </div>
+                
+                <!-- Storage Status -->
+                <div class="storage-section">
+                    <h4><i class="fas fa-hdd"></i> Storage</h4>
+                    <div class="storage-bar">
+                        <div class="storage-used" id="storageUsed" style="width: 35%"></div>
+                    </div>
+                    <div class="storage-info">
+                        <span id="storageText">3.5 GB / 10 GB</span>
+                        <label class="switch">
+                            <input type="checkbox" id="smartStorage" checked>
+                            <span class="slider"></span>
+                        </label>
+                        <span class="label-text">Smart Storage</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Area -->
+            <main class="main-area">
+                <!-- Tab Navigation -->
+                <div class="tab-nav">
+                    <button class="tab-btn active" onclick="showTab('live')">
+                        <i class="fas fa-broadcast-tower"></i> Live View
+                    </button>
+                    <button class="tab-btn" onclick="showTab('alarms')">
+                        <i class="fas fa-bell"></i> Alarms
+                    </button>
+                    <button class="tab-btn" onclick="showTab('recordings')">
+                        <i class="fas fa-film"></i> Recordings
+                    </button>
+                    <button class="tab-btn" onclick="showTab('analysis')">
+                        <i class="fas fa-microscope"></i> Video Analysis
+                    </button>
+                </div>
+
+                <!-- Live View Tab -->
+                <div id="liveTab" class="tab-content active">
+                    <div class="video-grid" id="videoGrid">
+                        <!-- Video panels will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Alarms Tab -->
+                <div id="alarmsTab" class="tab-content">
+                    <div class="alarms-container">
+                        <div class="alarm-types-grid">
+                            <!-- Alarm type cards will be populated here -->
+                        </div>
+                        <div class="alarm-history">
+                            <h3>Recent Alarms</h3>
+                            <div id="alarmHistoryList">
+                                <!-- Alarm history items -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recordings Tab -->
+                <div id="recordingsTab" class="tab-content">
+                    <div class="recordings-container">
+                        <div class="recordings-header">
+                            <h3><i class="fas fa-folder"></i> Saved Recordings</h3>
+                            <p>Only alarm recordings are saved. Normal recordings are auto-deleted.</p>
+                        </div>
+                        <div id="recordingsList" class="recordings-list">
+                            <!-- Recordings will be shown here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Video Analysis Tab -->
+                <div id="analysisTab" class="tab-content">
+                    <div class="analysis-container">
+                        <div class="drop-zone" id="dropZone">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h3>Drag & Drop Video Here</h3>
+                            <p>or click to browse</p>
+                            <input type="file" id="videoInput" accept="video/*" hidden>
+                        </div>
+                        <div id="analysisResults" class="analysis-results hidden">
+                            <!-- Analysis results will be shown here -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Energy Saver Toggle -->
+        <div class="global-controls">
+            <div class="energy-saver-toggle">
+                <label>
+                    <i class="fas fa-leaf"></i> Energy Saver Mode
+                </label>
+                <label class="switch">
+                    <input type="checkbox" id="globalEnergySaver">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alarm Alert Overlay -->
+    <div id="alarmAlert" class="alarm-overlay hidden">
+        <div class="alarm-popup">
+            <div class="alarm-header">
+                <div class="alarm-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h2>🚨 ALARM DETECTED!</h2>
+            </div>
+            <div class="alarm-body">
+                <div class="alarm-type-display">
+                    <span id="alarmTypeIcon" class="large-icon">🔥</span>
+                    <h3 id="alarmTypeTitle">FIRE DETECTED</h3>
+                </div>
+                <div class="alarm-details">
+                    <p><i class="fas fa-video"></i> <strong>Camera:</strong> <span id="alarmCamera">Camera 1 - Front Entrance</span></p>
+                    <p><i class="fas fa-clock"></i> <strong>Time:</strong> <span id="alarmTime">2026-03-30 14:35:22</span></p>
+                    <p><i class="fas fa-map-marker-alt"></i> <strong>Location:</strong> <span id="alarmLocation">Main Building</span></p>
+                </div>
+                <div class="alarm-actions">
+                    <button class="alarm-action-btn sound" onclick="toggleAlarmSound()">
+                        <i class="fas fa-volume-up"></i> Sound: ON
+                    </button>
+                    <button class="alarm-action-btn contact" onclick="triggerEmergencyCall()">
+                        <i class="fas fa-phone"></i> Contact Authorities
+                    </button>
+                </div>
+                <button class="help-btn" onclick="showEmergencyMap()">
+                    <i class="fas fa-hands-helping"></i> 🆘 HELP ME - Find Nearby Stations
+                </button>
+            </div>
+            <button class="close-alarm" onclick="closeAlarm()">
+                <i class="fas fa-times"></i> Dismiss Alarm
+            </button>
+        </div>
+    </div>
+
+    <!-- Emergency Map Modal -->
+    <div id="emergencyMapModal" class="modal hidden">
+        <div class="modal-content emergency-map-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-map-marked-alt"></i> Emergency Services Nearby</h2>
+                <button class="close-modal" onclick="closeEmergencyMap()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="location-info">
+                    <p><i class="fas fa-crosshairs"></i> Your Location: <span id="userLocation">Detecting...</span></p>
+                </div>
+                <div id="mapContainer" class="map-container"></div>
+                <div class="emergency-services-list" id="emergencyServicesList">
+                    <!-- Emergency services will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Camera Modal -->
+    <div id="addCameraModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-video"></i> Add New Camera</h2>
+                <button class="close-modal" onclick="closeAddCameraModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="addCameraForm">
+                    <div class="form-group">
+                        <label>Camera Name</label>
+                        <input type="text" id="newCameraName" placeholder="e.g., Front Gate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" id="newCameraLocation" placeholder="e.g., Main Entrance" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Angle (degrees)</label>
+                        <input type="range" id="newCameraAngle" min="0" max="360" value="0" oninput="updateAngleDisplay()">
+                        <span id="angleDisplay">0°</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Resolution</label>
+                        <select id="newCameraResolution">
+                            <option value="1080p">1080p (HD)</option>
+                            <option value="720p">720p (SD)</option>
+                            <option value="480p">480p (Low)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-plus"></i> Add Camera
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
